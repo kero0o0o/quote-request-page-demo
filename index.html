@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Request a quote (demo)</title><meta name="description" content="Demo quote request page"><style>
+*{box-sizing:border-box;margin:0}:root{--ink:#1c2b2a;--mut:#5b6b69;--line:#cfd8d6;--p:#0b5d56;--bad:#b3261e;--bg:#f3f6f5}
+body{font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.bar{background:#fff6dd;color:#6d4c00;text-align:center;font-size:14px;padding:7px 14px}
+.w{max-width:1080px;margin:0 auto;padding:56px 22px;display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.12;letter-spacing:-.02em}.lead{color:var(--mut);margin:16px 0 28px;font-size:18px}
+dl div{border-top:1px solid var(--line);padding:13px 0;display:flex;gap:16px}dt{font-weight:600;min-width:92px}dd{color:var(--mut)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:30px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:18px}.f{display:flex;flex-direction:column;gap:6px;min-width:0}.full{grid-column:1/-1}
+label{font-weight:600;font-size:15px}label i{font-weight:400;font-style:normal;color:var(--mut)}
+input,select,textarea{font:inherit;color:inherit;width:100%;padding:11px 12px;border:1px solid #9fb0ad;border-radius:9px;background:#fff}textarea{min-height:104px;resize:vertical}
+:focus-visible{outline:3px solid #7cc5bd;outline-offset:1px}[aria-invalid=true]{border-color:var(--bad)}.e{color:var(--bad);font-size:14px}.e:empty{display:none}
+button{font:inherit;font-weight:700;background:var(--p);color:#fff;border:0;border-radius:9px;padding:13px 24px;cursor:pointer}button:hover{background:#084842}button.l{background:none;color:var(--p);padding:0;text-decoration:underline}
+#ok h2{font-size:28px;margin-bottom:10px}#ok dl{margin:20px 0}
+@media(max-width:800px){.w{grid-template-columns:1fr;gap:30px;padding:34px 18px}form{grid-template-columns:1fr}.card{padding:22px 18px}}
+</style></head><body><p class="bar">Demo page. Nothing you enter is sent or stored.</p><main class="w"><section><h1>Tell us what you need. We'll send a quote.</h1><p class="lead">Fill in the form with a few details and your preferred date.</p><dl><div><dt>Step 1</dt><dd>You send your request</dd></div><div><dt>Step 2</dt><dd>We read it and ask if anything is unclear</dd></div><div><dt>Step 3</dt><dd>You receive a written quote by email</dd></div></dl></section>
+<section class="card"><form id="q" novalidate>
+<div class="f"><label for="n">Full name</label><input id="n" autocomplete="name" aria-describedby="n-e"><span class="e" id="n-e"></span></div>
+<div class="f"><label for="m">Email</label><input id="m" type="email" autocomplete="email" aria-describedby="m-e"><span class="e" id="m-e"></span></div>
+<div class="f"><label for="t">Phone <i>(optional)</i></label><input id="t" type="tel" autocomplete="tel" aria-describedby="t-e"><span class="e" id="t-e"></span></div>
+<div class="f"><label for="s">Service needed</label><select id="s" aria-describedby="s-e"><option value="">Choose a service</option><option>Quote for a new project</option><option>Consultation</option><option>Repair or maintenance</option><option>Something else</option></select><span class="e" id="s-e"></span></div>
+<div class="f full"><label for="d">Preferred date</label><input id="d" type="date" aria-describedby="d-e"><span class="e" id="d-e"></span></div>
+<div class="f full"><label for="x">Details <i>(optional)</i></label><textarea id="x" maxlength="1000"></textarea></div>
+<div class="full"><button>Request my quote</button></div></form>
+<div id="ok" tabindex="-1" hidden><h2></h2><p>In the finished version, this request lands in your inbox and the visitor gets a copy.</p><dl></dl><button class="l" type="button">Send another request</button></div></section></main><script>
+const $=i=>document.getElementById(i),today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$('d').min=today;
+const rules={n:v=>v.length<2&&'Enter your name.',m:v=>!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)&&'Enter an email like name@example.com.',t:v=>v&&(!/^[+\d][\d\s()-]*$/.test(v)||v.replace(/\D/g,'').length<7)&&'Enter a valid phone number, or leave it empty.',s:v=>!v&&'Choose a service.',d:v=>!v?'Choose a date.':v<today&&'Choose today or a later date.'};
+const check=k=>{const e=rules[k]($(k).value.trim())||'';$(k+'-e').textContent=e;$(k).setAttribute('aria-invalid',!!e);return!e};
+for(const k in rules)$(k).addEventListener('input',()=>$(k).getAttribute('aria-invalid')=='true'&&check(k));
+$('q').onsubmit=v=>{v.preventDefault();const bad=Object.keys(rules).filter(k=>!check(k));if(bad.length)return $(bad[0]).focus();
+const o=$('ok');o.querySelector('h2').textContent='Thanks, '+$('n').value.trim().split(' ')[0]+'. Your request is in.';o.querySelector('dl').replaceChildren(...[['Service',$('s').value],['Date',new Date($('d').value+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})],['Reply to',$('m').value.trim()]].map(r=>{const d=document.createElement('div');['dt','dd'].forEach((t,i)=>{const e=document.createElement(t);e.textContent=r[i];d.append(e)});return d}));$('q').hidden=true;$('q').style.display='none';o.hidden=false;o.focus()};
+$('ok').querySelector('button').onclick=()=>{$('q').reset();$('q').hidden=false;$('q').style.display='';$('ok').hidden=true;$('n').focus()};
+</script></body></html>
